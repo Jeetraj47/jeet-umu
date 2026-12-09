@@ -1840,9 +1840,9 @@ export function buildCampusArchitecture(
       addEntranceFixture(parent, id, fx * 0.94, h - 0.08, fz * 0.94, 0.34);
     };
 
-    // ---------- 1) BASKETBALL COURT (VERTICAL, TOP SIDE SLID SLIGHTLY LEFT, WEST OUTSIDE CRICKET GROUND) ----------
+    // ---------- 1) BASKETBALL COURT (VERTICAL, TOP SIDE SLID SLIGHTLY RIGHT, WEST OUTSIDE CRICKET GROUND) ----------
     {
-      const g = groupAt(618, 478, 0.50);
+      const g = groupAt(626, 482, -0.06);
       const id = 'basketball';
       const courtW = 15.6;
       const courtL = 24.4;
@@ -1933,7 +1933,7 @@ export function buildCampusArchitecture(
 
     // ---------- 2) VOLLEYBALL COURT (VERTICAL, DIRECTLY LEFT OF BASKETBALL COURT) ----------
     {
-      const g = groupAt(580, 470, 0.22);
+      const g = groupAt(592, 477, 0.22);
       const id = 'volleyball';
       const courtW = 11.4;
       const courtL = 20.6;
@@ -2009,9 +2009,9 @@ export function buildCampusArchitecture(
       addSpillGlow(g, id, 0, 0, 19);
     }
 
-    // ---------- 3) BADMINTON COURT (VERTICAL, TOP SIDE SLID SLIGHTLY LEFT, ALIGNED DIRECTLY BELOW BASKETBALL COURT) ----------
+    // ---------- 3) BADMINTON COURT (VERTICAL, TOP SIDE SLID SLIGHTLY RIGHT, ALIGNED DIRECTLY BELOW BASKETBALL COURT) ----------
     {
-      const g = groupAt(636, 511, 0.50);
+      const g = groupAt(624, 519, -0.06);
       const id = 'badminton';
       const courtW = 8.4;
       const courtL = 15.6;

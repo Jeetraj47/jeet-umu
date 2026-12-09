@@ -504,9 +504,9 @@ export function createCampusGroundTexture(
       x.lineWidth = lw;
       x.stroke();
     };
-    drawCourtPath([[554, 498], [585, 492], [626, 497]], 3.6);
-    drawCourtPath([[599, 493], [593, 462]], 3.0);
-    drawCourtPath([[592, 520], [625, 515]], 3.2);
+    drawCourtPath([[560, 502], [594, 498], [625, 504]], 3.6);
+    drawCourtPath([[607, 498], [608, 466]], 3.0);
+    drawCourtPath([[592, 522], [615, 520]], 3.2);
     x.restore();
 
     // Parking pads

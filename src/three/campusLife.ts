@@ -1297,8 +1297,8 @@ export function createCampusLifeSystem(
 
   // Group 5B: Active Campus Students on the New Outdoor Basketball, Volleyball & Badminton Courts
   spawnSocialCircle(
-    618,
-    478,
+    626,
+    482,
     4.6,
     [
       { role: 'workout', angle: 0.5 },
@@ -1308,9 +1308,9 @@ export function createCampusLifeSystem(
     48
   );
   {
-    // Animated Volleyball rally across the center net (North <-> South of Volleyball Court at 580, 470, yaw 0.22)
-    const vbA = new THREE.Vector3(WX(578.5), 0.22, WZ(463.2));
-    const vbB = new THREE.Vector3(WX(581.5), 0.22, WZ(476.8));
+    // Animated Volleyball rally across the center net (North <-> South of Volleyball Court at 592, 477, yaw 0.22)
+    const vbA = new THREE.Vector3(WX(590.5), 0.22, WZ(470.2));
+    const vbB = new THREE.Vector3(WX(593.5), 0.22, WZ(483.8));
     const vbBallGeo = trackGeo(new THREE.SphereGeometry(0.24, 10, 8));
     const vbBallMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.4 }));
     const vbBall = new THREE.Mesh(vbBallGeo, vbBallMat);
@@ -1325,23 +1325,23 @@ export function createCampusLifeSystem(
       alwaysActiveDay: true,
     });
     spawnSocialCircle(
-      578.5,
-      463.2,
+      590.5,
+      470.2,
       1.4,
       [{ role: 'cheer', angle: 0.22 }],
       52
     );
     spawnSocialCircle(
-      581.5,
-      476.8,
+      593.5,
+      483.8,
       1.4,
       [{ role: 'cheer', angle: Math.PI + 0.22 }],
       53
     );
 
-    // Animated Badminton shuttlecock rally across the vertical court center net (North <-> South of Badminton Court at 636, 511, yaw 0.50)
-    const bdA = new THREE.Vector3(WX(632.7), 0.22, WZ(504.9));
-    const bdB = new THREE.Vector3(WX(639.3), 0.22, WZ(517.1));
+    // Animated Badminton shuttlecock rally across the vertical court center net (North <-> South of Badminton Court at 624, 519, yaw -0.06)
+    const bdA = new THREE.Vector3(WX(624.4), 0.22, WZ(512.1));
+    const bdB = new THREE.Vector3(WX(623.6), 0.22, WZ(525.9));
     const shuttleGeo = trackGeo(new THREE.ConeGeometry(0.14, 0.26, 8));
     const shuttleMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 }));
     const shuttleMesh = new THREE.Mesh(shuttleGeo, shuttleMat);
@@ -1355,17 +1355,17 @@ export function createCampusLifeSystem(
       alwaysActiveDay: true,
     });
     spawnSocialCircle(
-      632.7,
-      504.9,
+      624.4,
+      512.1,
       1.1,
-      [{ role: 'workout', angle: 0.50 }],
+      [{ role: 'workout', angle: -0.06 }],
       55
     );
     spawnSocialCircle(
-      639.3,
-      517.1,
+      623.6,
+      525.9,
       1.1,
-      [{ role: 'workout', angle: Math.PI + 0.50 }],
+      [{ role: 'workout', angle: Math.PI - 0.06 }],
       56
     );
   }
