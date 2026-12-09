@@ -52,6 +52,9 @@ const LABEL_PRIORITY = [
   'ground',
   'nescafe',
   'opengym',
+  'basketball',
+  'volleyball',
+  'badminton',
 ];
 
 function detectSoftwareWebGL(): boolean {

@@ -9,8 +9,12 @@ import {
 import {
   FacadeStyle,
   FacadeTextureLibrary,
+  createBadmintonCourtTexture,
+  createBasketballCourtTexture,
   createRadialGlowTexture,
   createSignTexture,
+  createSportsNetTexture,
+  createVolleyballCourtTexture,
 } from './textures';
 import { createRealisticUMUBus } from './umuBus';
 import { createRealisticIndianCar, IndianCarModel } from './indianCars';
@@ -1795,6 +1799,274 @@ export function buildCampusArchitecture(
       addEntranceFixture(g, id, lx, 4.1, 5.2, 0.28);
     });
     addSpillGlow(g, id, 0, 0.8, 18);
+  }
+
+  // ==================== 8E. OUTDOOR SPORTS COURTS COMPLEX (WEST OUTSIDE CRICKET GROUND: BASKETBALL, VOLLEYBALL & BADMINTON) ====================
+  {
+    const curbStoneMat = stdMat(0xcbd5e1, 0.85, 0.04);
+    const poleNavyMat = stdMat(0x1e293b, 0.38, 0.62);
+    const poleSteelMat = stdMat(0x475569, 0.42, 0.65);
+    const benchWoodMat = stdMat(0x9a6b43, 0.78, 0.05);
+    const padBlueMat = stdMat(0x1d4ed8, 0.65, 0.12);
+    const padYellowMat = stdMat(0xeab308, 0.62, 0.12);
+    const hoopOrangeMat = stdMat(0xea580c, 0.32, 0.48);
+    const rimWhiteMat = stdMat(0xf8fafc, 0.35, 0.25);
+    const antennaRedMat = stdMat(0xdc2626, 0.45, 0.15);
+    const glassBackboardMat = new THREE.MeshStandardMaterial({
+      color: 0xe0f2fe,
+      transparent: true,
+      opacity: 0.52,
+      roughness: 0.12,
+      metalness: 0.25,
+    });
+    materials.push(glassBackboardMat);
+
+    const addCourtBench = (parent: THREE.Group, id: string, bx: number, bz: number, rotY: number) => {
+      const bg = new THREE.Group();
+      bg.position.set(bx, 0.16, bz);
+      bg.rotation.y = rotY;
+      parent.add(bg);
+      box(bg, id, 3.2, 0.11, 0.56, benchWoodMat, 0, 0.52, 0);
+      box(bg, id, 3.2, 0.42, 0.09, benchWoodMat, 0, 0.84, -0.24);
+      [-1.25, 0, 1.25].forEach((lx) => {
+        box(bg, id, 0.09, 0.52, 0.5, poleNavyMat, lx, 0.26, 0);
+      });
+    };
+
+    const addCourtFloodlight = (parent: THREE.Group, id: string, fx: number, fz: number, h: number, aimX = 0, aimZ = 0) => {
+      cyl(parent, id, 0.12, h, poleSteelMat, fx, h / 2, fz, 8);
+      const head = box(parent, id, 1.15, 0.42, 0.32, poleNavyMat, fx, h + 0.12, fz);
+      head.lookAt(parent.position.x + aimX, h + 0.12, parent.position.z + aimZ);
+      addEntranceFixture(parent, id, fx * 0.94, h - 0.08, fz * 0.94, 0.34);
+    };
+
+    // ---------- 1) BASKETBALL COURT (VERTICAL, TOP SIDE SLID SLIGHTLY LEFT, WEST OUTSIDE CRICKET GROUND) ----------
+    {
+      const g = groupAt(618, 478, 0.50);
+      const id = 'basketball';
+      const courtW = 15.6;
+      const courtL = 24.4;
+
+      // Raised concrete perimeter curb + crisp procedural FIBA acrylic court deck
+      box(g, id, courtW + 0.8, 0.24, courtL + 0.8, curbStoneMat, 0, 0.12, 0);
+      const bbTex = createBasketballCourtTexture(anisotropy);
+      textures.push(bbTex);
+      const bbMat = new THREE.MeshStandardMaterial({
+        map: bbTex,
+        roughness: 0.78,
+        metalness: 0.04,
+      });
+      materials.push(bbMat);
+      const bbPlaneGeo = new THREE.PlaneGeometry(courtW, courtL);
+      bbPlaneGeo.rotateX(-Math.PI / 2);
+      geometries.push(bbPlaneGeo);
+      const bbDeck = new THREE.Mesh(bbPlaneGeo, bbMat);
+      bbDeck.position.y = 0.255;
+      bbDeck.receiveShadow = true;
+      add(bbDeck, g, id);
+
+      // Two authentic cantilevered outdoor basketball hoops (North & South baselines)
+      const rimGeo = new THREE.TorusGeometry(0.27, 0.036, 8, 18);
+      rimGeo.rotateX(Math.PI / 2);
+      const netConeGeo = new THREE.CylinderGeometry(0.25, 0.15, 0.48, 10, 1, true);
+      geometries.push(rimGeo, netConeGeo);
+      const hoopNetMat = new THREE.MeshStandardMaterial({
+        color: 0xf8fafc,
+        roughness: 0.85,
+        side: THREE.DoubleSide,
+        wireframe: true,
+      });
+      materials.push(hoopNetMat);
+
+      ([-1, 1] as const).forEach((endDir) => {
+        const postZ = endDir * (courtL / 2 - 0.55);
+        const inward = -endDir;
+
+        // Heavy steel base plate, padded vertical stanchion, & angled cantilevered arm
+        box(g, id, 0.65, 0.16, 0.65, poleNavyMat, 0, 0.32, postZ);
+        box(g, id, 0.24, 3.6, 0.24, poleNavyMat, 0, 2.05, postZ);
+        // Blue protective safety pad around lower stanchion
+        box(g, id, 0.36, 1.85, 0.36, padBlueMat, 0, 1.25, postZ);
+        // Horizontal + diagonal extension boom projecting over baseline
+        box(g, id, 0.18, 0.18, 1.45, poleNavyMat, 0, 3.68, postZ + inward * 0.68);
+        const brace = box(g, id, 0.12, 0.12, 1.32, poleNavyMat, 0, 3.24, postZ + inward * 0.52);
+        brace.rotation.x = inward * 0.62;
+
+        // Tempered-glass backboard with crisp white aluminum frame & shooter's square
+        const boardZ = postZ + inward * 1.38;
+        box(g, id, 1.92, 1.18, 0.06, glassBackboardMat, 0, 3.62, boardZ);
+        box(g, id, 1.98, 0.08, 0.09, rimWhiteMat, 0, 4.21, boardZ);
+        box(g, id, 1.98, 0.08, 0.09, rimWhiteMat, 0, 3.03, boardZ);
+        [-0.96, 0.96].forEach((bx) => box(g, id, 0.08, 1.22, 0.09, rimWhiteMat, bx, 3.62, boardZ));
+        // Inner shooter's box outline on glass face
+        const sqZ = boardZ + inward * 0.04;
+        box(g, id, 0.62, 0.05, 0.03, rimWhiteMat, 0, 3.62, sqZ);
+        box(g, id, 0.62, 0.05, 0.03, rimWhiteMat, 0, 3.16, sqZ);
+        [-0.3, 0.3].forEach((sx) => box(g, id, 0.05, 0.48, 0.03, rimWhiteMat, sx, 3.39, sqZ));
+
+        // Orange steel rim & tapered white mesh net
+        const rimZ = boardZ + inward * 0.34;
+        const rim = new THREE.Mesh(rimGeo, hoopOrangeMat);
+        rim.position.set(0, 3.18, rimZ);
+        add(rim, g, id);
+        const net = new THREE.Mesh(netConeGeo, hoopNetMat);
+        net.position.set(0, 2.92, rimZ);
+        add(net, g, id);
+      });
+
+      // Courtside team benches along east sideline + basketball rack
+      addCourtBench(g, id, courtW / 2 + 1.05, -4.5, -Math.PI / 2);
+      addCourtBench(g, id, courtW / 2 + 1.05, 4.5, -Math.PI / 2);
+      // Orange basketball resting near center sideline
+      const bballGeo = new THREE.SphereGeometry(0.18, 10, 8);
+      geometries.push(bballGeo);
+      const bball = new THREE.Mesh(bballGeo, hoopOrangeMat);
+      bball.position.set(courtW / 2 + 0.95, 0.42, 0);
+      add(bball, g, id);
+
+      // 4 slim corner LED sports floodlights
+      [[-courtW / 2 - 0.6, -courtL / 2 - 0.4], [courtW / 2 + 0.6, -courtL / 2 - 0.4], [-courtW / 2 - 0.6, courtL / 2 + 0.4], [courtW / 2 + 0.6, courtL / 2 + 0.4]].forEach(([lx, lz]) => {
+        addCourtFloodlight(g, id, lx, lz, 6.8, 0, 0);
+      });
+      addSpillGlow(g, id, 0, 0, 24);
+    }
+
+    // ---------- 2) VOLLEYBALL COURT (VERTICAL, DIRECTLY LEFT OF BASKETBALL COURT) ----------
+    {
+      const g = groupAt(580, 470, 0.22);
+      const id = 'volleyball';
+      const courtW = 11.4;
+      const courtL = 20.6;
+
+      // Raised concrete perimeter curb + crisp procedural FIVB court surface
+      box(g, id, courtW + 0.7, 0.22, courtL + 0.7, curbStoneMat, 0, 0.11, 0);
+      const vbTex = createVolleyballCourtTexture(anisotropy);
+      textures.push(vbTex);
+      const vbMat = new THREE.MeshStandardMaterial({
+        map: vbTex,
+        roughness: 0.84,
+        metalness: 0.03,
+      });
+      materials.push(vbMat);
+      const vbPlaneGeo = new THREE.PlaneGeometry(courtW, courtL);
+      vbPlaneGeo.rotateX(-Math.PI / 2);
+      geometries.push(vbPlaneGeo);
+      const vbDeck = new THREE.Mesh(vbPlaneGeo, vbMat);
+      vbDeck.position.y = 0.235;
+      vbDeck.receiveShadow = true;
+      add(vbDeck, g, id);
+
+      // Twin padded steel volleyball net posts at center line (z = 0)
+      ([-1, 1] as const).forEach((sx) => {
+        const pxPost = sx * 4.95;
+        cyl(g, id, 0.075, 2.65, poleNavyMat, pxPost, 1.52, 0, 10);
+        // Yellow protective foam padding sleeve around lower post
+        cyl(g, id, 0.13, 1.85, padYellowMat, pxPost, 1.15, 0, 10);
+        // Tension guy anchor base
+        box(g, id, 0.34, 0.12, 0.34, poleSteelMat, pxPost, 0.28, 0);
+      });
+
+      // Taut 3D Volleyball Net spanning horizontally across the vertical court (x = -4.9..+4.9, z = 0)
+      const vbNetTex = createSportsNetTexture(anisotropy, false);
+      vbNetTex.repeat.set(3, 1);
+      textures.push(vbNetTex);
+      const vbNetMat = new THREE.MeshStandardMaterial({
+        map: vbNetTex,
+        transparent: true,
+        alphaTest: 0.15,
+        roughness: 0.8,
+        side: THREE.DoubleSide,
+      });
+      materials.push(vbNetMat);
+      const vbNetGeo = new THREE.PlaneGeometry(9.8, 1.05);
+      geometries.push(vbNetGeo);
+      const vbNet = new THREE.Mesh(vbNetGeo, vbNetMat);
+      vbNet.position.set(0, 2.15, 0);
+      add(vbNet, g, id);
+      // Crisp white top headband bar for clear visibility from aerial angles
+      box(g, id, 9.85, 0.09, 0.05, rimWhiteMat, 0, 2.68, 0);
+
+      // Twin red-and-white fiberglass sideline antennae extending above the net
+      ([-4.5, 4.5] as const).forEach((ax) => {
+        cyl(g, id, 0.028, 1.75, antennaRedMat, ax, 2.48, 0, 6);
+        cyl(g, id, 0.032, 0.42, rimWhiteMat, ax, 3.12, 0, 6);
+      });
+
+      // Steel referee / umpire chair beside the west net post
+      {
+        const rx = -5.65;
+        box(g, id, 0.65, 0.08, 0.65, poleNavyMat, rx, 1.48, 0);
+        box(g, id, 0.08, 0.85, 0.65, poleNavyMat, rx - 0.3, 1.9, 0);
+        [[-0.28, -0.28], [0.28, -0.28], [-0.28, 0.28], [0.28, 0.28]].forEach(([lx, lz]) => {
+          cyl(g, id, 0.035, 1.45, poleSteelMat, rx + lx, 0.88, lz, 6);
+        });
+      }
+
+      // Courtside bench on west side + 2 floodlight poles
+      addCourtBench(g, id, -courtW / 2 - 0.95, 4.2, Math.PI / 2);
+      addCourtFloodlight(g, id, -courtW / 2 - 0.55, -courtL / 2 + 1.5, 6.4, 0, 0);
+      addCourtFloodlight(g, id, -courtW / 2 - 0.55, courtL / 2 - 1.5, 6.4, 0, 0);
+      addSpillGlow(g, id, 0, 0, 19);
+    }
+
+    // ---------- 3) BADMINTON COURT (VERTICAL, TOP SIDE SLID SLIGHTLY LEFT, ALIGNED DIRECTLY BELOW BASKETBALL COURT) ----------
+    {
+      const g = groupAt(636, 511, 0.50);
+      const id = 'badminton';
+      const courtW = 8.4;
+      const courtL = 15.6;
+
+      // Raised concrete perimeter curb + crisp procedural vertical BWF emerald badminton court deck
+      box(g, id, courtW + 0.7, 0.22, courtL + 0.7, curbStoneMat, 0, 0.11, 0);
+      const bdTex = createBadmintonCourtTexture(anisotropy);
+      textures.push(bdTex);
+      const bdMat = new THREE.MeshStandardMaterial({
+        map: bdTex,
+        roughness: 0.82,
+        metalness: 0.03,
+      });
+      materials.push(bdMat);
+      const bdPlaneGeo = new THREE.PlaneGeometry(courtW, courtL);
+      bdPlaneGeo.rotateX(-Math.PI / 2);
+      geometries.push(bdPlaneGeo);
+      const bdDeck = new THREE.Mesh(bdPlaneGeo, bdMat);
+      bdDeck.position.y = 0.235;
+      bdDeck.receiveShadow = true;
+      add(bdDeck, g, id);
+
+      // Twin slim dark-slate badminton net posts at x = ±3.25m, z = 0 with weighted bases
+      ([-1, 1] as const).forEach((sx) => {
+        const pxPost = sx * 3.25;
+        box(g, id, 0.42, 0.12, 0.42, poleNavyMat, pxPost, 0.28, 0);
+        cyl(g, id, 0.045, 1.56, poleNavyMat, pxPost, 1.04, 0, 8);
+      });
+
+      // Taut fine-mesh 3D Badminton Net spanning horizontally across the vertical court (x = -3.2..+3.2, z = 0)
+      const bdNetTex = createSportsNetTexture(anisotropy, true);
+      bdNetTex.repeat.set(3, 1);
+      textures.push(bdNetTex);
+      const bdNetMat = new THREE.MeshStandardMaterial({
+        map: bdNetTex,
+        transparent: true,
+        alphaTest: 0.15,
+        roughness: 0.78,
+        side: THREE.DoubleSide,
+      });
+      materials.push(bdNetMat);
+      const bdNetGeo = new THREE.PlaneGeometry(6.4, 0.78);
+      geometries.push(bdNetGeo);
+      const bdNet = new THREE.Mesh(bdNetGeo, bdNetMat);
+      bdNet.position.set(0, 1.38, 0);
+      add(bdNet, g, id);
+      // Crisp white top tape along net ridge
+      box(g, id, 6.45, 0.08, 0.05, rimWhiteMat, 0, 1.77, 0);
+
+      // Courtside bench on west side + 2 evening floodlight poles
+      addCourtBench(g, id, -courtW / 2 - 0.95, 0, Math.PI / 2);
+      addCourtFloodlight(g, id, -courtW / 2 - 0.45, -courtL / 2 + 1.2, 5.6, 0, 0);
+      addCourtFloodlight(g, id, -courtW / 2 - 0.45, courtL / 2 - 1.2, 5.6, 0, 0);
+      addSpillGlow(g, id, 0, 0, 17);
+    }
   }
 
   // Cricket Ground: Enlarged oval shifted slightly right + 4 Stadium Floodlight masts (clear of all roads)

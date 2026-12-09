@@ -489,6 +489,26 @@ export function createCampusGroundTexture(
     x.strokeRect(-15, -11, 30, 22);
     x.restore();
 
+    // Stone walkways connecting Central Spine Road smoothly into the Outdoor Sports Courts zone
+    x.save();
+    x.lineCap = 'round';
+    x.lineJoin = 'round';
+    const sportsWalkStroke = season === 'monsoon' ? '#B2AA9B' : '#DFD6C2';
+    const sportsWalkBorder = season === 'monsoon' ? '#8C8577' : '#BFB5A0';
+    const drawCourtPath = (pts: [number, number][], lw: number) => {
+      tracePath(x, pts);
+      x.strokeStyle = sportsWalkBorder;
+      x.lineWidth = lw + 1.4;
+      x.stroke();
+      x.strokeStyle = sportsWalkStroke;
+      x.lineWidth = lw;
+      x.stroke();
+    };
+    drawCourtPath([[554, 498], [585, 492], [626, 497]], 3.6);
+    drawCourtPath([[599, 493], [593, 462]], 3.0);
+    drawCourtPath([[592, 520], [625, 515]], 3.2);
+    x.restore();
+
     // Parking pads
     x.fillStyle = season === 'monsoon' ? '#6D7175' : '#8F8B84';
     x.fillRect(458, 374, 46, 48);
@@ -590,4 +610,316 @@ const SURROUND_HEX: Record<Season, number> = {
 
 export function getGroundSurroundColor(season: Season): number {
   return SURROUND_HEX[season] ?? SEASON_CONFIGS[season].groundTint;
+}
+
+// High-resolution procedural FIBA Basketball Court (vertical: 15.6m W x 24.4m L)
+export function createBasketballCourtTexture(anisotropy = 4): THREE.CanvasTexture {
+  const tex = makeCanvasTexture(512, 768, anisotropy, true, (x, w, h) => {
+    // Terracotta-rust perimeter run-off apron
+    x.fillStyle = '#B8543C';
+    x.fillRect(0, 0, w, h);
+
+    // Subtle acrylic court grit texture
+    for (let i = 0; i < 600; i++) {
+      const rx = ((i * 97) % w);
+      const ry = ((i * 151) % h);
+      x.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.035)';
+      x.fillRect(rx, ry, 3, 3);
+    }
+
+    const padX = Math.round(w * 0.085);
+    const padY = Math.round(h * 0.068);
+    const cw = w - padX * 2;
+    const ch = h - padY * 2;
+    const cx = w / 2;
+    const cy = h / 2;
+
+    // Deep athletic royal-blue main playing court
+    x.fillStyle = '#1E56A0';
+    x.fillRect(padX, padY, cw, ch);
+
+    // Subtle two-tone court sheen bands
+    x.fillStyle = 'rgba(255,255,255,0.045)';
+    for (let band = 0; band < 6; band++) {
+      if (band % 2 === 0) {
+        x.fillRect(padX, padY + (ch / 6) * band, cw, ch / 6);
+      }
+    }
+
+    // Terracotta-painted 3-second key lanes & free-throw circles at both North & South ends
+    const keyW = cw * 0.34;
+    const keyH = ch * 0.21;
+    const ftR = keyW * 0.42;
+    x.fillStyle = '#C95B3E';
+    // North key
+    x.fillRect(cx - keyW / 2, padY, keyW, keyH);
+    // South key
+    x.fillRect(cx - keyW / 2, padY + ch - keyH, keyW, keyH);
+
+    // Center jump circle (terracotta fill)
+    const centerR = cw * 0.14;
+    x.beginPath();
+    x.arc(cx, cy, centerR, 0, Math.PI * 2);
+    x.fillStyle = '#C95B3E';
+    x.fill();
+
+    // Crisp white court markings
+    x.strokeStyle = '#F8FAFC';
+    x.lineWidth = 5;
+    x.strokeRect(padX, padY, cw, ch);
+
+    // Half-court dividing line & center circle outline
+    x.beginPath();
+    x.moveTo(padX, cy);
+    x.lineTo(padX + cw, cy);
+    x.stroke();
+
+    x.beginPath();
+    x.arc(cx, cy, centerR, 0, Math.PI * 2);
+    x.stroke();
+    x.beginPath();
+    x.arc(cx, cy, centerR * 0.34, 0, Math.PI * 2);
+    x.stroke();
+
+    // Draw both ends (top = -1, bottom = +1)
+    ([-1, 1] as const).forEach((dir) => {
+      const baseY = dir === -1 ? padY : padY + ch;
+      const keyEndY = baseY - dir * keyH;
+      const hoopY = baseY - dir * (ch * 0.055);
+      const threeR = cw * 0.42;
+
+      // Key rectangle outline
+      x.strokeRect(cx - keyW / 2, Math.min(baseY, keyEndY), keyW, keyH);
+
+      // Free-throw outer arc + inner dashed arc
+      x.beginPath();
+      if (dir === -1) {
+        x.arc(cx, keyEndY, ftR, 0, Math.PI, false);
+      } else {
+        x.arc(cx, keyEndY, ftR, Math.PI, Math.PI * 2, false);
+      }
+      x.stroke();
+
+      x.save();
+      x.setLineDash([8, 8]);
+      x.beginPath();
+      if (dir === -1) {
+        x.arc(cx, keyEndY, ftR, Math.PI, Math.PI * 2, false);
+      } else {
+        x.arc(cx, keyEndY, ftR, 0, Math.PI, false);
+      }
+      x.stroke();
+      x.restore();
+
+      // 3-point arc & corner straight lines
+      const cornerInset = cw * 0.08;
+      const straightLen = ch * 0.095;
+      x.beginPath();
+      x.moveTo(padX + cornerInset, baseY);
+      x.lineTo(padX + cornerInset, baseY - dir * straightLen);
+      x.moveTo(padX + cw - cornerInset, baseY);
+      x.lineTo(padX + cw - cornerInset, baseY - dir * straightLen);
+      x.stroke();
+
+      x.beginPath();
+      if (dir === -1) {
+        x.arc(cx, hoopY, threeR, 0.14 * Math.PI, 0.86 * Math.PI, false);
+      } else {
+        x.arc(cx, hoopY, threeR, 1.14 * Math.PI, 1.86 * Math.PI, false);
+      }
+      x.stroke();
+
+      // Restricted area arc right under basket
+      x.beginPath();
+      if (dir === -1) {
+        x.arc(cx, hoopY, cw * 0.085, 0, Math.PI, false);
+      } else {
+        x.arc(cx, hoopY, cw * 0.085, Math.PI, Math.PI * 2, false);
+      }
+      x.stroke();
+    });
+  });
+  tex.anisotropy = anisotropy;
+  return tex;
+}
+
+// High-resolution procedural FIVB Volleyball Court (vertical: 11.4m W x 20.6m L)
+export function createVolleyballCourtTexture(anisotropy = 4): THREE.CanvasTexture {
+  const tex = makeCanvasTexture(384, 704, anisotropy, true, (x, w, h) => {
+    // Deep athletic forest-teal free zone apron
+    x.fillStyle = '#2A6B5E';
+    x.fillRect(0, 0, w, h);
+
+    const padX = Math.round(w * 0.105);
+    const padY = Math.round(h * 0.068);
+    const cw = w - padX * 2;
+    const ch = h - padY * 2;
+    const cy = h / 2;
+
+    // Warm terracotta-sand outdoor synthetic playing court
+    x.fillStyle = '#D48252';
+    x.fillRect(padX, padY, cw, ch);
+
+    // Subtle court texture speckle
+    for (let i = 0; i < 420; i++) {
+      const rx = padX + ((i * 73) % cw);
+      const ry = padY + ((i * 127) % ch);
+      x.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.05)' : 'rgba(120,53,15,0.06)';
+      x.fillRect(rx, ry, 3, 3);
+    }
+
+    // Slightly warmer front attack zone highlight (3m each side of center)
+    const attackOffset = ch * (3 / 18);
+    x.fillStyle = 'rgba(255,237,213,0.12)';
+    x.fillRect(padX, cy - attackOffset, cw, attackOffset * 2);
+
+    // Crisp white FIVB lines
+    x.strokeStyle = '#F8FAFC';
+    x.lineWidth = 5;
+    x.strokeRect(padX, padY, cw, ch);
+
+    // Center line directly beneath the net
+    x.beginPath();
+    x.moveTo(padX, cy);
+    x.lineTo(padX + cw, cy);
+    x.stroke();
+
+    // North & South 3-meter attack lines
+    x.lineWidth = 4;
+    x.beginPath();
+    x.moveTo(padX, cy - attackOffset);
+    x.lineTo(padX + cw, cy - attackOffset);
+    x.moveTo(padX, cy + attackOffset);
+    x.lineTo(padX + cw, cy + attackOffset);
+    x.stroke();
+
+    // Dashed attack-line extensions into free zone
+    x.save();
+    x.setLineDash([7, 7]);
+    x.beginPath();
+    x.moveTo(padX - 24, cy - attackOffset);
+    x.lineTo(padX - 4, cy - attackOffset);
+    x.moveTo(padX + cw + 4, cy - attackOffset);
+    x.lineTo(padX + cw + 24, cy - attackOffset);
+    x.moveTo(padX - 24, cy + attackOffset);
+    x.lineTo(padX - 4, cy + attackOffset);
+    x.moveTo(padX + cw + 4, cy + attackOffset);
+    x.lineTo(padX + cw + 24, cy + attackOffset);
+    x.stroke();
+    x.restore();
+  });
+  tex.anisotropy = anisotropy;
+  return tex;
+}
+
+// High-resolution procedural BWF Badminton Court (vertical: 8.4m W x 15.6m L)
+export function createBadmintonCourtTexture(anisotropy = 4): THREE.CanvasTexture {
+  const tex = makeCanvasTexture(352, 640, anisotropy, true, (x, w, h) => {
+    // Deep slate-teal outdoor run-off border
+    x.fillStyle = '#2B4D54';
+    x.fillRect(0, 0, w, h);
+
+    const padX = Math.round(w * 0.13);
+    const padY = Math.round(h * 0.072);
+    const cw = w - padX * 2;
+    const ch = h - padY * 2;
+    const cx = w / 2;
+    const cy = h / 2;
+
+    // Tournament emerald-green synthetic BWF playing mat
+    x.fillStyle = '#1E7E57';
+    x.fillRect(padX, padY, cw, ch);
+
+    // Subtle matte turf texture bands
+    x.fillStyle = 'rgba(255,255,255,0.035)';
+    for (let i = 0; i < 6; i += 2) {
+      x.fillRect(padX, padY + (ch / 6) * i, cw, ch / 6);
+    }
+
+    // Crisp white BWF markings (vertical N-S court)
+    x.strokeStyle = '#F8FAFC';
+    x.lineWidth = 4;
+    // Outer doubles boundary
+    x.strokeRect(padX, padY, cw, ch);
+
+    // Singles sidelines (inset 0.46m / 6.1m ≈ 8.5% on left & right)
+    const sideInset = cw * 0.085;
+    x.beginPath();
+    x.moveTo(padX + sideInset, padY);
+    x.lineTo(padX + sideInset, padY + ch);
+    x.moveTo(padX + cw - sideInset, padY);
+    x.lineTo(padX + cw - sideInset, padY + ch);
+    x.stroke();
+
+    // Doubles long service lines (inset 0.76m / 13.4m ≈ 6.5% from North & South back lines)
+    const backInset = ch * 0.065;
+    x.beginPath();
+    x.moveTo(padX, padY + backInset);
+    x.lineTo(padX + cw, padY + backInset);
+    x.moveTo(padX, padY + ch - backInset);
+    x.lineTo(padX + cw, padY + ch - backInset);
+    x.stroke();
+
+    // Short service lines (1.98m / 13.4m ≈ 15% North & South of center net)
+    const shortOff = ch * 0.15;
+    x.beginPath();
+    x.moveTo(padX, cy - shortOff);
+    x.lineTo(padX + cw, cy - shortOff);
+    x.moveTo(padX, cy + shortOff);
+    x.lineTo(padX + cw, cy + shortOff);
+    x.stroke();
+
+    // Center service lines (North & South service courts)
+    x.beginPath();
+    x.moveTo(cx, padY);
+    x.lineTo(cx, cy - shortOff);
+    x.moveTo(cx, cy + shortOff);
+    x.lineTo(cx, padY + ch);
+    x.stroke();
+
+    // Center net shadow line across width
+    x.strokeStyle = 'rgba(15, 23, 42, 0.35)';
+    x.lineWidth = 3;
+    x.beginPath();
+    x.moveTo(padX, cy);
+    x.lineTo(padX + cw, cy);
+    x.stroke();
+  });
+  tex.anisotropy = anisotropy;
+  return tex;
+}
+
+// Translucent checkered sports net texture with crisp white top & bottom tapes
+export function createSportsNetTexture(anisotropy = 2, tightMesh = false): THREE.CanvasTexture {
+  const tex = makeCanvasTexture(256, 64, anisotropy, true, (x, w, h) => {
+    x.clearRect(0, 0, w, h);
+
+    // Subtle dark net backing mesh
+    x.strokeStyle = tightMesh ? 'rgba(241, 245, 249, 0.85)' : 'rgba(226, 232, 240, 0.88)';
+    x.lineWidth = tightMesh ? 1.4 : 2.0;
+    const step = tightMesh ? 8 : 14;
+    for (let gx = 0; gx <= w; gx += step) {
+      x.beginPath();
+      x.moveTo(gx, 8);
+      x.lineTo(gx, h - 6);
+      x.stroke();
+    }
+    for (let gy = 8; gy <= h - 6; gy += step) {
+      x.beginPath();
+      x.moveTo(0, gy);
+      x.lineTo(w, gy);
+      x.stroke();
+    }
+
+    // Crisp bright white top headband tape
+    x.fillStyle = '#FFFFFF';
+    x.fillRect(0, 0, w, 9);
+    // Thin white bottom cord tape
+    x.fillStyle = '#E2E8F0';
+    x.fillRect(0, h - 5, w, 5);
+  });
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
+  tex.anisotropy = anisotropy;
+  return tex;
 }

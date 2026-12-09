@@ -129,6 +129,8 @@ interface FlyingBall {
   a: THREE.Vector3;
   b: THREE.Vector3;
   phase: number;
+  arcHeight?: number;
+  alwaysActiveDay?: boolean;
 }
 
 export interface CampusLifeSystem {
@@ -1293,6 +1295,81 @@ export function createCampusLifeSystem(
     28
   );
 
+  // Group 5B: Active Campus Students on the New Outdoor Basketball, Volleyball & Badminton Courts
+  spawnSocialCircle(
+    618,
+    478,
+    4.6,
+    [
+      { role: 'workout', angle: 0.5 },
+      { role: 'cheer', angle: 2.3 },
+      { role: 'workout', angle: 4.1 },
+    ],
+    48
+  );
+  {
+    // Animated Volleyball rally across the center net (North <-> South of Volleyball Court at 580, 470, yaw 0.22)
+    const vbA = new THREE.Vector3(WX(578.5), 0.22, WZ(463.2));
+    const vbB = new THREE.Vector3(WX(581.5), 0.22, WZ(476.8));
+    const vbBallGeo = trackGeo(new THREE.SphereGeometry(0.24, 10, 8));
+    const vbBallMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xfef08a, roughness: 0.4 }));
+    const vbBall = new THREE.Mesh(vbBallGeo, vbBallMat);
+    vbBall.castShadow = true;
+    scene.add(vbBall);
+    flyingBalls.push({
+      mesh: vbBall,
+      a: vbA.clone().setY(2.15),
+      b: vbB.clone().setY(2.15),
+      phase: 0.65,
+      arcHeight: 3.1,
+      alwaysActiveDay: true,
+    });
+    spawnSocialCircle(
+      578.5,
+      463.2,
+      1.4,
+      [{ role: 'cheer', angle: 0.22 }],
+      52
+    );
+    spawnSocialCircle(
+      581.5,
+      476.8,
+      1.4,
+      [{ role: 'cheer', angle: Math.PI + 0.22 }],
+      53
+    );
+
+    // Animated Badminton shuttlecock rally across the vertical court center net (North <-> South of Badminton Court at 636, 511, yaw 0.50)
+    const bdA = new THREE.Vector3(WX(632.7), 0.22, WZ(504.9));
+    const bdB = new THREE.Vector3(WX(639.3), 0.22, WZ(517.1));
+    const shuttleGeo = trackGeo(new THREE.ConeGeometry(0.14, 0.26, 8));
+    const shuttleMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 }));
+    const shuttleMesh = new THREE.Mesh(shuttleGeo, shuttleMat);
+    scene.add(shuttleMesh);
+    flyingBalls.push({
+      mesh: shuttleMesh,
+      a: bdA.clone().setY(1.85),
+      b: bdB.clone().setY(1.85),
+      phase: 1.35,
+      arcHeight: 2.1,
+      alwaysActiveDay: true,
+    });
+    spawnSocialCircle(
+      632.7,
+      504.9,
+      1.1,
+      [{ role: 'workout', angle: 0.50 }],
+      55
+    );
+    spawnSocialCircle(
+      639.3,
+      517.1,
+      1.1,
+      [{ role: 'workout', angle: Math.PI + 0.50 }],
+      56
+    );
+  }
+
   // Group 6: Lifelike Cricket Ground Players Who Play -> Get Visibly Tired -> Walk Back to Gomti & Hundru Hostels!
   const sportsPlayers: SportsPlayer[] = [];
   {
@@ -1998,15 +2075,16 @@ export function createCampusLifeSystem(
 
     catchPairPlaying = catchAPlaying && catchBPlaying;
 
-    // Parabolic Tossed Ball between Cricket Ground Friends (visible only while both catchers are actively playing)
+    // Parabolic Tossed Balls (Cricket catchers + Volleyball & Badminton court rallies)
     for (const ball of flyingBalls) {
-      ball.mesh.visible = catchPairPlaying;
-      if (!catchPairPlaying) continue;
+      const visible = ball.alwaysActiveDay ? trafficRules.allowActiveSportsPlay : catchPairPlaying;
+      ball.mesh.visible = visible;
+      if (!visible) continue;
       const cycle = (elapsed * 0.45 + ball.phase) % 2;
       const forward = cycle <= 1;
       const t = forward ? cycle : 2 - cycle;
       ball.mesh.position.lerpVectors(ball.a, ball.b, t);
-      ball.mesh.position.y += Math.sin(t * Math.PI) * 5.8;
+      ball.mesh.position.y += Math.sin(t * Math.PI) * (ball.arcHeight ?? 5.8);
       ball.mesh.rotation.x += dt * 7;
       ball.mesh.rotation.z += dt * 5;
     }
